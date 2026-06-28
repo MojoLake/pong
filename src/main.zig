@@ -17,7 +17,7 @@ pub fn main() !void {
         rl.clearBackground(.black);
         rl.drawText("hi mom", 20, 20, 20, .ray_white);
 
-        rl.drawLineDashed(rl.Vector2{ .x = @floatFromInt(screen_width / 2), .y = 0}, rl.Vector2{ .x = @floatFromInt(screen_width / 2), .y = @floatFromInt(screen_height) }, 10, 10, .ray_white);
+        rl.drawLineDashed(rl.Vector2{ .x = screen_width / 2, .y = 0}, rl.Vector2{ .x = screen_width / 2, .y = screen_height }, 10, 10, .ray_white);
     }
 }
 
