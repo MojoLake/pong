@@ -63,8 +63,6 @@ pub fn main() !void {
 
         ball.pos += ball.velocity;
 
-        // now we need to implement collission detection
-
         // std.debug.print("Checking collission for paddle1...", .{});
         checkCollissionAndUpdate(&ball, &paddle1);
 
