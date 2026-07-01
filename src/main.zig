@@ -93,8 +93,8 @@ pub fn main() !void {
 
 fn checkWallCollissionAndUpdate(ball: *Ball) void {
     // Collission if;
-    // 1. The ball is overlapping the y-coord and
-    // 2. going toward it
+    // 1. The ball is overlapping the y-coordinate and
+    // 2. going toward the wall with the overlapping y-coordinate.
 
     const ball_top = ball.pos[1] - Ball.radius;
     const ball_bottom = ball.pos[1] + Ball.radius;
@@ -110,9 +110,9 @@ fn checkWallCollissionAndUpdate(ball: *Ball) void {
 
 fn checkPaddleCollissionAndUpdate(ball: *Ball, paddle: *const Paddle) void {
     // Collission if all the following criteria are fulfilled:
-    // 1. The ball is overlapping the paddles x-coord
-    // 2. The ball is overlapping the paddles y-coord
-    // 3. The ball is travelling toward the paddle
+    // 1. The ball is overlapping the paddles x-coord.
+    // 2. The ball is overlapping the paddles y-coord.
+    // 3. The ball is travelling toward the paddle.
     
     const ball_left = ball.pos[0] - Ball.radius;
     const ball_right = ball.pos[0] + Ball.radius;
@@ -149,10 +149,6 @@ fn checkPaddleCollissionAndUpdate(ball: *Ball, paddle: *const Paddle) void {
         ball.velocity[0] = -ball.velocity[0];
     }
 }
-
-// We have three moving parts: ball, player 1, player 2.
-// Ball has position and velocity. 
-// First we draw everything. Then update positions, calculate collissions, etc.
 
 test "screen size is positive" {
     try @import("std").testing.expect(SCREEN_WIDTH > 0 and SCREEN_HEIGHT > 0);
