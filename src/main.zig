@@ -5,6 +5,9 @@ const rl = @import("raylib");
 const SCREEN_WIDTH = 960;
 const SCREEN_HEIGHT = 540;
 
+const GAME_TOP = 5;
+const GAME_BOTTOM = SCREEN_HEIGHT - 30;
+
 const Vector2 = @Vector(2, f32);
 
 // Coordinates are always (x, y)...
@@ -39,7 +42,7 @@ pub fn main() !void {
     rl.setTargetFPS(60);
 
     var ball: Ball = .{};
-    ball.velocity = Vector2{ 5.0, 0.5 };
+    ball.velocity = Vector2{ 10.0, 1 };
 
     const paddle_offset_from_side = 50;
     var paddle1: Paddle = .{ .side = PaddleSide.left };
@@ -54,6 +57,9 @@ pub fn main() !void {
 
         rl.clearBackground(.black);
         rl.drawText("PONG", 20, 20, 20, .ray_white);
+
+        rl.drawLineEx(rl.Vector2{ .x = 0, .y = GAME_TOP }, rl.Vector2{ .x = SCREEN_WIDTH, .y = GAME_TOP }, 10, .ray_white);
+        rl.drawLineEx(rl.Vector2{ .x = 0, .y = GAME_BOTTOM }, rl.Vector2{ .x = SCREEN_WIDTH, .y = GAME_BOTTOM }, 10, .ray_white);
 
         rl.drawLineDashed(rl.Vector2{ .x = SCREEN_WIDTH / 2, .y = 0}, rl.Vector2{ .x = SCREEN_WIDTH / 2, .y = SCREEN_HEIGHT }, 10, 10, .ray_white);
 
@@ -74,7 +80,7 @@ pub fn main() !void {
         if (ball.pos[0] < paddle1.pos[0]) break;
         if (ball.pos[0] > paddle2.pos[0]) break;
 
-        const PADDLE_VELOCITY = 2.0;
+        const PADDLE_VELOCITY = 3.0;
         if (rl.isKeyDown(.s)) {
             paddle1.pos[1] += PADDLE_VELOCITY;
         }
@@ -99,8 +105,8 @@ fn checkWallCollissionAndUpdate(ball: *Ball) void {
     const ball_top = ball.pos[1] - Ball.radius;
     const ball_bottom = ball.pos[1] + Ball.radius;
 
-    const hit_upper_wall = ball.velocity[1] < 0 and ball_top <= 0;
-    const hit_lower_wall = ball.velocity[1] > 0 and ball_bottom >= SCREEN_HEIGHT;
+    const hit_upper_wall = ball.velocity[1] < 0 and ball_top <= GAME_TOP;
+    const hit_lower_wall = ball.velocity[1] > 0 and ball_bottom >= GAME_BOTTOM;
 
     std.debug.assert(!(hit_lower_wall and hit_upper_wall));
     if (hit_upper_wall or hit_lower_wall) {
