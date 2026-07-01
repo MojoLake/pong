@@ -39,7 +39,7 @@ pub fn main() !void {
     rl.setTargetFPS(60);
 
     var ball: Ball = .{};
-    ball.velocity = Vector2{ 5.0, 1.0 };
+    ball.velocity = Vector2{ 5.0, 0.5 };
 
     const paddle_offset_from_side = 50;
     var paddle1: Paddle = .{ .side = PaddleSide.left };
@@ -68,24 +68,25 @@ pub fn main() !void {
         paddle2.pos += paddle2.velocity;
 
         checkPaddleCollissionAndUpdate(&ball, &paddle1);
-
         checkPaddleCollissionAndUpdate(&ball, &paddle2);
+        checkWallCollissionAndUpdate(&ball);
 
         if (ball.pos[0] < paddle1.pos[0]) break;
         if (ball.pos[0] > paddle2.pos[0]) break;
 
+        const PADDLE_VELOCITY = 2.0;
         if (rl.isKeyDown(.s)) {
-            paddle1.pos[1] += 1;
+            paddle1.pos[1] += PADDLE_VELOCITY;
         }
         if (rl.isKeyDown(.w)) {
-            paddle1.pos[1] += 1;
+            paddle1.pos[1] -= PADDLE_VELOCITY;
         }
 
         if (rl.isKeyDown(.down)) {
-            paddle2.pos[1] += 1;
+            paddle2.pos[1] += PADDLE_VELOCITY;
         }
         if (rl.isKeyDown(.up)) {
-            paddle2.pos[1] -= 1;
+            paddle2.pos[1] -= PADDLE_VELOCITY;
         }
     }
 }
@@ -94,6 +95,23 @@ fn pointToPointDis(a: Vector2, b: Vector2) f32 {
     const x = a[0] - b[0];
     const y = a[1] - b[1];
     return @sqrt(x * x + y * y);
+}
+
+fn checkWallCollissionAndUpdate(ball: *Ball) void {
+    // Collission if;
+    // 1. The ball is overlapping the y-coord and
+    // 2. going toward it
+
+    const ball_top = ball.pos[1] - Ball.radius;
+    const ball_bottom = ball.pos[1] + Ball.radius;
+
+    const hit_upper_wall = ball.velocity[1] < 0 and ball_top <= 0;
+    const hit_lower_wall = ball.velocity[1] > 0 and ball_bottom >= SCREEN_HEIGHT;
+
+    std.debug.assert(!(hit_lower_wall and hit_upper_wall));
+    if (hit_upper_wall or hit_lower_wall) {
+        ball.velocity[1] *= -1;
+    }
 }
 
 fn checkPaddleCollissionAndUpdate(ball: *Ball, paddle: *const Paddle) void {
