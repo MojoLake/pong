@@ -1,26 +1,135 @@
+const std = @import("std");
+
 const rl = @import("raylib");
 
-const screen_width = 960;
-const screen_height = 540;
+const SCREEN_WIDTH = 960;
+const SCREEN_HEIGHT = 540;
 
+const Vector2 = @Vector(2, f32);
+
+// Coordinates are always (x, y)...
+const Ball = struct {
+    const radius = 10.0;
+    pos: Vector2 = .{ SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 },
+    velocity: Vector2 = @splat(0), 
+};
+
+const PaddleSide = enum {
+    left,
+    right,
+};
+
+const Paddle = struct {
+    length: f32 = 50,
+    pos: Vector2 = .{0, SCREEN_HEIGHT / 2}, // the paddles are vertical, the pos is the middle point of the paddle. Important when drawing and in collission detection.
+    side: PaddleSide,
+
+    pub fn draw(self: *Paddle) void {
+        const start: Vector2 = .{self.pos[0], self.pos[1] - self.length / 2};
+        const end: Vector2 = .{self.pos[0], self.pos[1] + self.length / 2};
+        rl.drawLineEx(.initVec(start), .initVec(end), 4, .ray_white);
+    }
+};
 
 pub fn main() !void {
-    rl.initWindow(screen_width, screen_height, "pong");
+    rl.initWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "pong");
     defer rl.closeWindow();
 
     rl.setTargetFPS(60);
+
+    var ball: Ball = .{};
+    ball.velocity = Vector2{ 5.0, 1.0 };
+
+    const paddle_offset_from_side = 50;
+    var paddle1: Paddle = .{ .side = PaddleSide.left };
+    paddle1.pos[0] = paddle_offset_from_side;
+
+    var paddle2: Paddle = .{ .side = PaddleSide.right };
+    paddle2.pos[0] = SCREEN_WIDTH - paddle_offset_from_side;
 
     while (!rl.windowShouldClose()) {
         rl.beginDrawing();
         defer rl.endDrawing();
 
         rl.clearBackground(.black);
-        rl.drawText("hi mom", 20, 20, 20, .ray_white);
+        rl.drawText("PONG", 20, 20, 20, .ray_white);
 
-        rl.drawLineDashed(rl.Vector2{ .x = screen_width / 2, .y = 0}, rl.Vector2{ .x = screen_width / 2, .y = screen_height }, 10, 10, .ray_white);
+        rl.drawLineDashed(rl.Vector2{ .x = SCREEN_WIDTH / 2, .y = 0}, rl.Vector2{ .x = SCREEN_WIDTH / 2, .y = SCREEN_HEIGHT }, 10, 10, .ray_white);
+
+        rl.drawCircleV(.initVec(ball.pos), Ball.radius, .ray_white);
+
+        paddle1.draw();
+        paddle2.draw();
+
+        ball.pos += ball.velocity;
+
+        // now we need to implement collission detection
+
+        // std.debug.print("Checking collission for paddle1...", .{});
+        checkCollissionAndUpdate(&ball, &paddle1);
+
+        // std.debug.print("Checking collission for paddle2...", .{});
+        checkCollissionAndUpdate(&ball, &paddle2);
+
+        if (ball.pos[0] < paddle1.pos[0]) break;
+        if (ball.pos[0] > paddle2.pos[0]) break;
+
+
     }
 }
 
+fn pointToPointDis(a: Vector2, b: Vector2) f32 {
+    const x = a[0] - b[0];
+    const y = a[1] - b[1];
+    return @sqrt(x * x + y * y);
+}
+
+fn checkCollissionAndUpdate(ball: *Ball, paddle: *const Paddle) void {
+    // Collission if all the following criteria are fulfilled:
+    // 1. The ball is overlapping the paddles x-coord
+    // 2. The ball is overlapping the paddles y-coord
+    // 3. The ball is travelling toward the paddle
+    
+    const ball_left = ball.pos[0] - Ball.radius;
+    const ball_right = ball.pos[0] + Ball.radius;
+
+    const paddle_x_coord = paddle.pos[0];
+
+    const overlap_x_direction = switch (paddle.side) {
+        .left => ball_left <= paddle_x_coord,
+        .right => ball_right >= paddle_x_coord,
+    };
+
+    const paddle_top = paddle.pos[1] - paddle.length / 2;
+    const paddle_bottom = paddle.pos[1] + paddle.length / 2;
+
+    const ball_top = ball.pos[1] - Ball.radius;
+    const ball_bottom = ball.pos[1] + Ball.radius;
+
+    const overlap_y_direction = ball_top <= paddle_bottom and ball_bottom >= paddle_top;
+
+    const traveling_in_the_direction_of_paddle = switch(paddle.side) {
+        .left => ball.velocity[0] < 0,
+        .right => ball.velocity[0] > 0,
+    };
+
+    std.debug.print("paddle side: {s}\n", .{@tagName(paddle.side)});
+    std.debug.print("overlap_x_direction: {}\n", .{overlap_x_direction});
+    std.debug.print("overlap_y_direction: {}\n", .{overlap_y_direction});
+    std.debug.print("traveling_in_the_direction_of_paddle: {}\n\n", .{traveling_in_the_direction_of_paddle});
+
+    const collission = overlap_x_direction and overlap_y_direction and traveling_in_the_direction_of_paddle;
+
+    if (collission) {
+        std.debug.print("collission!\n", .{});
+        ball.velocity[0] = -ball.velocity[0];
+    }
+}
+
+// We have three moving parts: ball, player 1, player 2.
+// Ball has position and velocity. 
+// First we draw everything. Then update positions, calculate collissions, etc.
+
 test "screen size is positive" {
-    try @import("std").testing.expect(screen_width > 0 and screen_height > 0);
+    try @import("std").testing.expect(SCREEN_WIDTH > 0 and SCREEN_HEIGHT > 0);
 }
