@@ -91,12 +91,6 @@ pub fn main() !void {
     }
 }
 
-fn pointToPointDis(a: Vector2, b: Vector2) f32 {
-    const x = a[0] - b[0];
-    const y = a[1] - b[1];
-    return @sqrt(x * x + y * y);
-}
-
 fn checkWallCollissionAndUpdate(ball: *Ball) void {
     // Collission if;
     // 1. The ball is overlapping the y-coord and
