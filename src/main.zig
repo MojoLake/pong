@@ -22,6 +22,7 @@ const PaddleSide = enum {
 const Paddle = struct {
     length: f32 = 50,
     pos: Vector2 = .{0, SCREEN_HEIGHT / 2}, // the paddles are vertical, the pos is the middle point of the paddle. Important when drawing and in collission detection.
+    velocity: Vector2 = .{0, 0},
     side: PaddleSide,
 
     pub fn draw(self: *Paddle) void {
@@ -63,16 +64,35 @@ pub fn main() !void {
 
         ball.pos += ball.velocity;
 
+        paddle1.pos += paddle1.velocity;
+        paddle2.pos += paddle2.velocity;
+
         // std.debug.print("Checking collission for paddle1...", .{});
-        checkCollissionAndUpdate(&ball, &paddle1);
+        checkPaddleCollissionAndUpdate(&ball, &paddle1);
 
         // std.debug.print("Checking collission for paddle2...", .{});
-        checkCollissionAndUpdate(&ball, &paddle2);
+        checkPaddleCollissionAndUpdate(&ball, &paddle2);
 
         if (ball.pos[0] < paddle1.pos[0]) break;
         if (ball.pos[0] > paddle2.pos[0]) break;
 
+        // inline for (std.meta.fields(rl.KeyboardKey)) |field| {
+        //     std.debug.print("{s}\n", .{field.name});
+        // }
+        // break;
+        if (rl.isKeyDown(.s)) {
+            paddle1.pos[1] += 1;
+        }
+        if (rl.isKeyDown(.w)) {
+            paddle1.pos[1] += 1;
+        }
 
+        if (rl.isKeyDown(.down)) {
+            paddle2.pos[1] += 1;
+        }
+        if (rl.isKeyDown(.up)) {
+            paddle2.pos[1] -= 1;
+        }
     }
 }
 
@@ -82,7 +102,7 @@ fn pointToPointDis(a: Vector2, b: Vector2) f32 {
     return @sqrt(x * x + y * y);
 }
 
-fn checkCollissionAndUpdate(ball: *Ball, paddle: *const Paddle) void {
+fn checkPaddleCollissionAndUpdate(ball: *Ball, paddle: *const Paddle) void {
     // Collission if all the following criteria are fulfilled:
     // 1. The ball is overlapping the paddles x-coord
     // 2. The ball is overlapping the paddles y-coord
