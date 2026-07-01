@@ -67,19 +67,13 @@ pub fn main() !void {
         paddle1.pos += paddle1.velocity;
         paddle2.pos += paddle2.velocity;
 
-        // std.debug.print("Checking collission for paddle1...", .{});
         checkPaddleCollissionAndUpdate(&ball, &paddle1);
 
-        // std.debug.print("Checking collission for paddle2...", .{});
         checkPaddleCollissionAndUpdate(&ball, &paddle2);
 
         if (ball.pos[0] < paddle1.pos[0]) break;
         if (ball.pos[0] > paddle2.pos[0]) break;
 
-        // inline for (std.meta.fields(rl.KeyboardKey)) |field| {
-        //     std.debug.print("{s}\n", .{field.name});
-        // }
-        // break;
         if (rl.isKeyDown(.s)) {
             paddle1.pos[1] += 1;
         }
