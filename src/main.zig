@@ -43,7 +43,7 @@ pub fn main() !void {
     rl.setTargetFPS(60);
 
     var ball: Ball = .{};
-    ball.velocity = Vector2{ 10.0, 1 };
+    ball.velocity = Vector2{ 8.0, 1 };
 
     const paddle_offset_from_side = 50;
     var paddle1: Paddle = .{ .side = PaddleSide.left };
