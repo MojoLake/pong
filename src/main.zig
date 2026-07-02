@@ -26,7 +26,8 @@ const Paddle = struct {
     length: f32 = 50,
     pos: Vector2 = .{0, SCREEN_HEIGHT / 2}, // the paddles are vertical, the pos is the middle point of the paddle. Important when drawing and in collission detection.
     side: PaddleSide,
-    velocity: f32 = 5.0,
+    velocity: f32 = 0.0,
+    acceleration: f32 = 0.25,
 
     pub fn draw(self: *Paddle) void {
         const start: Vector2 = .{self.pos[0], self.pos[1] - self.length / 2};
@@ -55,7 +56,7 @@ pub fn main() !void {
 
         drawEverything(&ball, &paddle1, &paddle2);
 
-        updateAllPositionsBasedOnVelocity(&ball);
+        updateAllPositionsBasedOnVelocity(&ball, &paddle1, &paddle2);
 
         checkAllCollissionsAndUpdate(&ball, &paddle1, &paddle2);
 
@@ -71,17 +72,27 @@ fn lost(ball: *Ball, paddle1: *Paddle, paddle2: *Paddle) bool {
 
 fn handleUserInput(paddle1: *Paddle, paddle2: *Paddle) void {
     if (rl.isKeyDown(.s)) {
-        paddle1.pos[1] += paddle1.velocity;
-    }
-    if (rl.isKeyDown(.w)) {
-        paddle1.pos[1] -= paddle1.velocity;
+        // paddle1.pos[1] += paddle1.velocity;
+        paddle1.velocity = @max(0, paddle1.velocity);
+        paddle1.velocity += paddle1.acceleration;
+    } else if (rl.isKeyDown(.w)) {
+        // paddle1.pos[1] -= paddle1.velocity;
+        paddle1.velocity = @min(0, paddle1.velocity);
+        paddle1.velocity -= paddle1.acceleration;
+    } else {
+        paddle1.velocity *= 0.7;
     }
 
     if (rl.isKeyDown(.down)) {
-        paddle2.pos[1] += paddle2.velocity;
-    }
-    if (rl.isKeyDown(.up)) {
-        paddle2.pos[1] -= paddle2.velocity;
+        // paddle2.pos[1] += paddle2.velocity;
+        paddle2.velocity = @max(0, paddle2.velocity);
+        paddle2.velocity += paddle2.acceleration; 
+    } else if (rl.isKeyDown(.up)) {
+        // paddle2.pos[1] -= paddle2.velocity;
+        paddle2.velocity = @min(0, paddle2.velocity);
+        paddle2.velocity -= paddle2.acceleration; 
+    } else {
+        paddle2.velocity *= 0.7;
     }
 }
 
@@ -103,8 +114,11 @@ fn drawEverything(ball: *Ball, paddle1: *Paddle, paddle2: *Paddle) void {
     paddle2.draw();
 }
 
-fn updateAllPositionsBasedOnVelocity(ball: *Ball) void {
+fn updateAllPositionsBasedOnVelocity(ball: *Ball, paddle1: *Paddle, paddle2: *Paddle) void {
     ball.pos += ball.velocity;
+
+    paddle1.pos[1] += paddle1.velocity;
+    paddle2.pos[1] += paddle2.velocity;
 }
 
 fn checkAllCollissionsAndUpdate(ball: *Ball, paddle1: *Paddle, paddle2: *Paddle) void {
