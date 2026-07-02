@@ -25,8 +25,8 @@ const PaddleSide = enum {
 const Paddle = struct {
     length: f32 = 50,
     pos: Vector2 = .{0, SCREEN_HEIGHT / 2}, // the paddles are vertical, the pos is the middle point of the paddle. Important when drawing and in collission detection.
-    velocity: Vector2 = .{0, 0},
     side: PaddleSide,
+    velocity: f32 = 3.0,
 
     pub fn draw(self: *Paddle) void {
         const start: Vector2 = .{self.pos[0], self.pos[1] - self.length / 2};
@@ -52,49 +52,65 @@ pub fn main() !void {
     paddle2.pos[0] = SCREEN_WIDTH - paddle_offset_from_side;
 
     while (!rl.windowShouldClose()) {
-        rl.beginDrawing();
-        defer rl.endDrawing();
 
-        rl.clearBackground(.black);
-        rl.drawText("PONG", 20, 20, 20, .ray_white);
+        drawEverything(&ball, &paddle1, &paddle2);
 
-        rl.drawLineEx(rl.Vector2{ .x = 0, .y = GAME_TOP }, rl.Vector2{ .x = SCREEN_WIDTH, .y = GAME_TOP }, 10, .ray_white);
-        rl.drawLineEx(rl.Vector2{ .x = 0, .y = GAME_BOTTOM }, rl.Vector2{ .x = SCREEN_WIDTH, .y = GAME_BOTTOM }, 10, .ray_white);
+        updateAllPositionsBasedOnVelocity(&ball);
 
-        rl.drawLineDashed(rl.Vector2{ .x = SCREEN_WIDTH / 2, .y = 0}, rl.Vector2{ .x = SCREEN_WIDTH / 2, .y = SCREEN_HEIGHT }, 10, 10, .ray_white);
+        checkAllCollissionsAndUpdate(&ball, &paddle1, &paddle2);
 
-        rl.drawCircleV(.initVec(ball.pos), Ball.radius, .ray_white);
+        handleUserInput(&paddle1, &paddle2);
 
-        paddle1.draw();
-        paddle2.draw();
-
-        ball.pos += ball.velocity;
-
-        paddle1.pos += paddle1.velocity;
-        paddle2.pos += paddle2.velocity;
-
-        checkPaddleCollissionAndUpdate(&ball, &paddle1);
-        checkPaddleCollissionAndUpdate(&ball, &paddle2);
-        checkWallCollissionAndUpdate(&ball);
-
-        if (ball.pos[0] < paddle1.pos[0]) break;
-        if (ball.pos[0] > paddle2.pos[0]) break;
-
-        const PADDLE_VELOCITY = 3.0;
-        if (rl.isKeyDown(.s)) {
-            paddle1.pos[1] += PADDLE_VELOCITY;
-        }
-        if (rl.isKeyDown(.w)) {
-            paddle1.pos[1] -= PADDLE_VELOCITY;
-        }
-
-        if (rl.isKeyDown(.down)) {
-            paddle2.pos[1] += PADDLE_VELOCITY;
-        }
-        if (rl.isKeyDown(.up)) {
-            paddle2.pos[1] -= PADDLE_VELOCITY;
-        }
+        if (lost(&ball, &paddle1, &paddle2)) break;
     }
+}
+
+fn lost(ball: *Ball, paddle1: *Paddle, paddle2: *Paddle) bool {
+    return ball.pos[0] < paddle1.pos[0] or ball.pos[0] > paddle2.pos[0];
+}
+
+fn handleUserInput(paddle1: *Paddle, paddle2: *Paddle) void {
+    if (rl.isKeyDown(.s)) {
+        paddle1.pos[1] += paddle1.velocity;
+    }
+    if (rl.isKeyDown(.w)) {
+        paddle1.pos[1] -= paddle1.velocity;
+    }
+
+    if (rl.isKeyDown(.down)) {
+        paddle2.pos[1] += paddle2.velocity;
+    }
+    if (rl.isKeyDown(.up)) {
+        paddle2.pos[1] -= paddle2.velocity;
+    }
+}
+
+fn drawEverything(ball: *Ball, paddle1: *Paddle, paddle2: *Paddle) void {
+    rl.beginDrawing();
+    defer rl.endDrawing();
+
+    rl.clearBackground(.black);
+    rl.drawText("PONG", 20, 20, 20, .ray_white);
+
+    rl.drawLineEx(rl.Vector2{ .x = 0, .y = GAME_TOP }, rl.Vector2{ .x = SCREEN_WIDTH, .y = GAME_TOP }, 10, .ray_white);
+    rl.drawLineEx(rl.Vector2{ .x = 0, .y = GAME_BOTTOM }, rl.Vector2{ .x = SCREEN_WIDTH, .y = GAME_BOTTOM }, 10, .ray_white);
+
+    rl.drawLineDashed(rl.Vector2{ .x = SCREEN_WIDTH / 2, .y = 0}, rl.Vector2{ .x = SCREEN_WIDTH / 2, .y = SCREEN_HEIGHT }, 10, 10, .ray_white);
+
+    rl.drawCircleV(.initVec(ball.pos), Ball.radius, .ray_white);
+
+    paddle1.draw();
+    paddle2.draw();
+}
+
+fn updateAllPositionsBasedOnVelocity(ball: *Ball) void {
+    ball.pos += ball.velocity;
+}
+
+fn checkAllCollissionsAndUpdate(ball: *Ball, paddle1: *Paddle, paddle2: *Paddle) void {
+    checkPaddleCollissionAndUpdate(ball, paddle1);
+    checkPaddleCollissionAndUpdate(ball, paddle2);
+    checkWallCollissionAndUpdate(ball);
 }
 
 fn checkWallCollissionAndUpdate(ball: *Ball) void {
