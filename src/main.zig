@@ -26,7 +26,7 @@ const Paddle = struct {
     length: f32 = 50,
     pos: Vector2 = .{0, SCREEN_HEIGHT / 2}, // the paddles are vertical, the pos is the middle point of the paddle. Important when drawing and in collission detection.
     side: PaddleSide,
-    velocity: f32 = 3.0,
+    velocity: f32 = 5.0,
 
     pub fn draw(self: *Paddle) void {
         const start: Vector2 = .{self.pos[0], self.pos[1] - self.length / 2};
@@ -130,6 +130,7 @@ fn checkWallCollissionAndUpdate(ball: *Ball) void {
     }
 }
 
+
 fn checkPaddleCollissionAndUpdate(ball: *Ball, paddle: *const Paddle) void {
     // Collission if all the following criteria are fulfilled:
     // 1. The ball is overlapping the paddles x-coord.
@@ -159,16 +160,35 @@ fn checkPaddleCollissionAndUpdate(ball: *Ball, paddle: *const Paddle) void {
         .right => ball.velocity[0] > 0,
     };
 
-    std.debug.print("paddle side: {s}\n", .{@tagName(paddle.side)});
-    std.debug.print("overlap_x_direction: {}\n", .{overlap_x_direction});
-    std.debug.print("overlap_y_direction: {}\n", .{overlap_y_direction});
-    std.debug.print("traveling_in_the_direction_of_paddle: {}\n\n", .{traveling_in_the_direction_of_paddle});
+    // std.debug.print("paddle side: {s}\n", .{@tagName(paddle.side)});
+    // std.debug.print("overlap_x_direction: {}\n", .{overlap_x_direction});
+    // std.debug.print("overlap_y_direction: {}\n", .{overlap_y_direction});
+    // std.debug.print("traveling_in_the_direction_of_paddle: {}\n\n", .{traveling_in_the_direction_of_paddle});
 
     const collission = overlap_x_direction and overlap_y_direction and traveling_in_the_direction_of_paddle;
 
     if (collission) {
         std.debug.print("collission!\n", .{});
         ball.velocity[0] = -ball.velocity[0];
+
+        // We need to figure out the part of the paddle it hit
+        const normalized_score = (paddle.pos[1] - ball.pos[1]) / (paddle.length + 2 * Ball.radius);
+
+        std.debug.print("normalized_score: {d}\n", .{normalized_score});
+
+        if (normalized_score >= 0.4) {
+            ball.velocity[1] = 7;
+        } else if (normalized_score >= 0.15) {
+            ball.velocity[1] = 4;
+        } else if (normalized_score >= -0.15) {
+            ball.velocity[1] = 0;
+        } else if (normalized_score >= -0.4) {
+            ball.velocity[1] = -4;
+        } else if (normalized_score >= -0.5) {
+            ball.velocity[1] = -7;
+        } else {
+            std.debug.assert(false);
+        }
     }
 }
 
